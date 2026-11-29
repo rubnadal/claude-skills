@@ -6,7 +6,7 @@ This repo is a Claude Code plugin marketplace that publishes validated skills to
 
 - `.claude-plugin/marketplace.json`: the marketplace; one entry per plugin.
 - `plugins/<plugin>/`: `plugin.json` (version), `README.md`, `CHANGELOG.md`, `evals/`, `skills/<skill>/` (`SKILL.md`, `references/`, `templates/`).
-- `docs/sources/`: where every rule comes from (per-project notes and `inventory.md` with rule ids `R-nn` and decisions `D-nn`). `docs/design/`: design decisions. `docs/validation/`: one report per released version, written by the gate.
+- `docs/sources/`: where every rule comes from (per-project notes and `inventory.md` with rule ids `R-nn` and decisions `D-nn`). `lessons-inbox.md` holds lessons handed over from projects and not processed yet: check its **Pending** section when starting a release. `docs/design/`: design decisions. `docs/validation/`: one report per released version, written by the gate.
 - `tools/`: the release gate (`validate.sh`), its checkers and their tests.
 - Not versioned: `docs/plans/` (working plans) and `plugins/*/evals/results/` (eval traces, may hold local paths).
 

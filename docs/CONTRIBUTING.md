@@ -4,7 +4,7 @@ This repository is a Claude Code plugin marketplace (`claude-skills`). Each plug
 
 ## What a lesson looks like
 
-The skills here contain lessons, not tutorials. Almost every rule comes from a bug seen in one of the source projects; the few that do not say so in their own wording (marked as a risk, or hedged). A new lesson starts as an inventory entry with four parts:
+The skills here contain lessons, not tutorials. Almost every rule comes from a bug seen in one of the source projects; the few that do not say so in their own wording (marked as a risk, or hedged). A new lesson starts as an entry in `docs/sources/lessons-inbox.md` and becomes an inventory entry with four parts:
 
 - **Symptom:** what you see, in the words you would search for (exact error text if there is one).
 - **Cause:** why it happens.
@@ -18,6 +18,7 @@ Leave out domain logic (what the app is about) and anything you cannot generalis
 | Content | Place |
 |---|---|
 | Where a rule comes from (inventory, per-project notes) | `docs/sources/` |
+| A lesson from a project that is not in a skill yet | `docs/sources/lessons-inbox.md` (how to hand it over and how to process it) |
 | When the skill triggers, what to read, the top rules | `skills/<skill>/SKILL.md` |
 | Detail by area (security, architecture, client, testing, workflow) | `skills/<skill>/references/<area>.md` |
 | Symptom → cause → fix entries | `skills/<skill>/references/gotchas.md` (add a row to its index) |
