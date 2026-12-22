@@ -23,8 +23,8 @@ This repo is a Claude Code plugin marketplace that publishes validated skills to
 ## The gate
 
 ```bash
-bash tools/validate.sh <plugin> --structure-only   # seconds, free
-bash tools/validate.sh <plugin>                    # ~25 min, ~7-10 USD: skillspector + evals with and without the plugin
+bash tools/validate.sh <plugin> --structure-only   # ~15 s, free; includes the static skillspector scan
+bash tools/validate.sh <plugin>                    # ~10 USD, 4 evals at a time (EVAL_JOBS): skillspector + evals with and without the plugin
 node --test tools/test/*.test.mjs                  # pass the glob; a bare folder fails on recent Node
 ```
 
@@ -38,4 +38,8 @@ Ask the maintainer before running the full gate (it costs money). Run it in the 
 - One failed run out of two on a non-critical case is usually judge or model noise. Read the evidence in the eval JSON before changing a skill or a grader; change a grader only if the failure repeats across releases.
 - A case with delta 0 passes without the plugin and does not measure the skill (see `docs/CONTRIBUTING.md`).
 - A skill installed locally in a project with the same purpose wins over the plugin inside that project; test activation from a neutral folder.
+- After **every** edit to a skill, however small, run `--structure-only` again before paying for anything. In 1.2.0 a one-line example with nested backticks made `SKILL.md` unparseable (`static_parse_limit`, CAUTION with the same score and findings) and wasted a full gate.
+- skillspector's LLM findings change between runs and also land on old text. Read each one: in 1.2.0 the three new ones were right (a token written to the log, a destructive diagnostic with no "disposable copy" warning, a QR sent to a third party). The four usual MEDIUM findings already use 19 points and one more MEDIUM gives CAUTION, so scan with the LLM on its own until it is SAFE before running the full gate.
+- When an eval case fails, test the fix with that case alone (`claude plugin eval plugins/<plugin> --case <name> --runs 6 --ablation none --judge-model sonnet`, ~1 USD) before another full gate. If a case keeps failing, look for two rules in the skill that contradict each other before blaming the model or the grader (case-07: gotchas B2 against B3).
+- Read the gate's own verdict (`VALIDATION PASSED`/`FAILED`), not the exit code of a wrapper command.
 - skillspector `AE1 static_parse_limit`: fix the content (simplify the construct it cannot parse) rather than adding it to the baseline. Any baseline entry needs a written `reason`.

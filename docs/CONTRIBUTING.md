@@ -49,12 +49,12 @@ Each case is a folder in `plugins/<plugin>/evals/` with a `prompt.md` (frontmatt
 ## Validating and releasing
 
 ```bash
-bash tools/validate.sh <plugin> --structure-only   # fast: manifests, skill limits, links, private data
+bash tools/validate.sh <plugin> --structure-only   # fast: manifests, skill limits, links, private data, static skillspector scan
 bash tools/validate.sh <plugin>                    # full gate: + skillspector + evals
 node --test tools/test/*.test.mjs                  # tests of the gate tools themselves
 ```
 
-The full gate needs `claude` and `skillspector` installed and logged in, and it costs money: `EVAL_RUNS` (default 2), `EVAL_MAX_COST` (default 25 USD) and `EVAL_JUDGE` (judge model, default `sonnet`) control it. It passes when skillspector reports no HIGH/CRITICAL finding and no CAUTION recommendation, every critical eval scores 1, the overall score is at least 0.8 and the mean delta against no plugin is positive. On success it writes `docs/validation/<plugin>-<version>.md`. There is no CI: the gate is run locally before every release.
+The full gate needs `claude` and `skillspector` installed and logged in, and it costs money: `EVAL_RUNS` (default 2), `EVAL_MAX_COST` (default 25 USD), `EVAL_JOBS` (evals at a time, default 4) and `EVAL_JUDGE` (judge model, default `sonnet`) control it. If skillspector fails, the gate stops before the evals, so they are not paid for. It passes when skillspector reports no HIGH/CRITICAL finding and no CAUTION recommendation, every critical eval scores 1, the overall score is at least 0.8 and the mean delta against no plugin is positive. On success it writes `docs/validation/<plugin>-<version>.md`. There is no CI: the gate is run locally before every release.
 
 ### Acceptance test
 

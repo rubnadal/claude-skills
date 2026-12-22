@@ -15,6 +15,23 @@ claude plugin validate "$ROOT" || fail=1
 claude plugin validate "$P" || fail=1
 for s in "$P"/skills/*/; do node "$ROOT/tools/check-skill.mjs" "$s" || fail=1; done
 node "$ROOT/tools/check-skill.mjs" --private-only "$ROOT/docs/sources" "$ROOT/docs/validation" "$ROOT/docs/CONTRIBUTING.md" "$ROOT/CLAUDE.md" "$ROOT/README.md" "$ROOT/README.ca.md" "$P/evals" || fail=1
+# Anàlisi estàtica de skillspector (sense LLM, gratuïta): detecta el text que no sap llegir sencer
+if command -v skillspector >/dev/null; then
+  for s in "$P"/skills/*/; do
+    name="$(basename "$s")"
+    bl="$ROOT/tools/skillspector-baseline/$PLUGIN/$name.json"
+    args=(); [ -f "$bl" ] && args=(--baseline "$bl")
+    skillspector scan "$s" --no-llm --format json --output "$TMP/static-$name.json" ${args[@]+"${args[@]}"} > "$TMP/static-$name.log" 2>&1
+    node -e '
+      const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+      const rec = r.risk_assessment?.recommendation, a = r.analysis_completeness || {};
+      const bad = (a.ledger_exceptions || []).filter((e) => e.reason_code !== "reference_missing");
+      console.log(`skillspector static: ${rec}, coverage ${a.coverage_percent}%`);
+      bad.forEach((e) => console.log(`  ${e.reason_code} ${e.path}`));
+      process.exit(rec === "SAFE" && a.is_complete === true ? 0 : 1);
+    ' "$TMP/static-$name.json" || { echo "skillspector static check FAILED, see $TMP/static-$name.log"; fail=1; }
+  done
+else echo "skillspector not installed: static check skipped"; fi
 if [ "$fail" -ne 0 ]; then echo "Structure FAILED"; exit 1; fi
 if [ "$MODE" = "--structure-only" ]; then echo "Structure OK"; exit 0; fi
 
@@ -29,6 +46,9 @@ for s in "$P"/skills/*/; do
   node "$ROOT/tools/skillspector-gate.mjs" "$TMP/ss-$name.json" ${gate_bl[@]+"${gate_bl[@]}"} > "$TMP/ss-$name.md" || fail=1
   cat "$TMP/ss-$name.md"
 done
+
+# Si skillspector falla, la porta ja no pot passar: no es paguen les avaluacions
+if [ "$fail" -ne 0 ]; then echo "VALIDATION FAILED before the evals (not run) — details in $TMP"; exit 1; fi
 
 echo "== 3/3 evals"
 claude plugin eval "$P" --trust-plugin --no-publish --judge-model "${EVAL_JUDGE:-sonnet}" --runs "${EVAL_RUNS:-2}" --concurrency "${EVAL_JOBS:-4}" --threshold 0 \
