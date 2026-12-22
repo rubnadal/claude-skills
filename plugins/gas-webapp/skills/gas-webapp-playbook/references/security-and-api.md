@@ -2,7 +2,7 @@
 
 Read before writing any server function. Fixing this late cost one app a rename of ~280 functions. Marks: (3/3), (2/3) = confirmed in that many of the three source apps; unmarked = seen in one; "Hedged" = unverified, keep the hedge.
 
-Contents: Public surface · Identity (models, resolution, guards, roles, personal links, "send me my link") · Links that change data · Editor-run functions · Install and reset · Input and output · Public pages · Checklist for a new public function.
+Contents: Public surface · Identity (models, resolution, guards, roles, personal links, "send me my link") · Links that change data · Editor-run functions · Install and reset · Input and output · Public pages · Checklist for a new public function · Review beyond the guard.
 
 ## Public surface
 
@@ -32,7 +32,7 @@ So a data layer named `readRows`, `updateRow`, `deleteRow` is a direct backdoor 
 - Trigger, menu and entry-point names go in the `rpc` deny-list.
 - **`include` is unguarded:** any visitor can call `google.script.run.include('anyView')` (under model B, anyone signed in). Keep it public, but whitelist the partials it may return, and never put data-reading scriptlets in a partial: data reaches pages only through `doGet`'s context or guarded `api*` calls (`references/client-sandbox.md §Templates`).
 - **The "harmless" category is a near-empty exception list.** A function that reads any sheet, config key or property is not harmless (a "harmless" config reader once exposed the admin email), and a non-serialisable parameter is luck, not access control: rename it to `_` and fix the callers. Keep a category only for truly pure functions with no data access, each justified in the whitelist.
-- **Re-run the surface review after every feature that adds server code.** The test (`references/testing.md`, `templates/public-surface.test.js`) fails on public functions missing from the whitelist and on `api*` functions whose first statement (directly or first inside a leading `try {`) is not a guard (stale entries are only warned).
+- **Re-run the surface review after every feature that adds server code.** The test (`references/testing.md`, `templates/public-surface.test.js`) fails on public functions missing from the whitelist and on `api*` functions whose first statement (directly or first inside a leading `try {`) is not a guard (stale entries are only warned). It proves that guards exist, not what happens after them: §Review beyond the guard.
 
 ### Renaming for visibility (2/3)
 
@@ -201,3 +201,12 @@ For pages any visitor can open (anonymous landing, public catalogue):
 - [ ] Numbers range-checked, qualitative values checked against the allowed list, business rules enforced here.
 - [ ] Free text neutralised on write and escaped on display or in email.
 - [ ] Classified in the public-surface test's whitelist; under model B, not in the `rpc` deny-list by mistake.
+
+## Review beyond the guard
+
+In the security review of one app every public function had its guard and the surface test was green; the holes were in what an *authorised* call could do. **Hedged:** the list generalises that single review. For each public function that writes, sends mail or touches a credential, ask:
+
+- [ ] **Wrong type:** what if each argument arrives as an array, an object, `null` or `''`? Call the function that way in a test and look at the cell that gets written (§Input and output).
+- [ ] **Repetition:** what does one legitimate user use up by calling it 200 times (mail quota, a global cap, rows, lock time), and who is left without it? Cap per person and day (`references/architecture.md` §Mail and triggers).
+- [ ] **Half-done:** if it fails between two writes, or the second lock times out, what stays alive, and does a retry finish the job or see "nothing to change"? Make the second step fail in a test, then retry (§Personal-link tokens).
+- [ ] **Leaked credential:** who can revoke it, by which route, and has that route been tested, the admin's own included?

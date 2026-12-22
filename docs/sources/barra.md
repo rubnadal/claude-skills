@@ -449,6 +449,14 @@ Found while attacking the finished app in the local harness, plus one check on a
 - **Evidence:** seen in the code; `servidor/Instalador.gs`, `tests/instalador.test.js`
 - **In v0.2.1:** no
 
+### BARRA-50 — Every guard was right and the holes were behind them
+- **Symptom:** The surface test was green and every public function had its guard, yet a review found BARRA-46 to BARRA-49.
+- **Cause:** The checks covered who may call a function, not what an authorised call can do: odd argument types, repetition, failures halfway, revocation.
+- **Rule:** Review those four points for each public function that writes, sends mail or touches a credential.
+- **Area:** security
+- **Evidence:** inferred from one review (a generalisation of BARRA-46 to BARRA-49, not a separate observation)
+- **In v0.2.1:** no
+
 ---
 
 ## File-split signal
