@@ -10,8 +10,9 @@ Lessons from a security review of one source app (anonymous landing page, person
 - **Revoking personal links** (`references/security-and-api.md` §Personal-link tokens; `references/gotchas.md` D9, new). Revoke in the same lock and before writing the row; every credential, the admin's own included, has a tested revocation route.
 - **Review beyond the guard** (`references/security-and-api.md`, new checklist). Four questions about what an authorised call can do: wrong type, repetition, half-done failure, leaked credential. Hedged: generalised from one review.
 - **Unique fields before a whole-table rewrite** (`references/architecture.md` §Round trips; `references/gotchas.md` B14, new). A save that clears a sheet and writes the client's list back first rejects repeated unique values (emails normalised), on the server and before touching the sheet.
+- **Calibrating the simulator** (`references/testing.md`). The diagnostic that writes and deletes sheets runs in a new, disposable spreadsheet, never on one with user data. Wording only; raised by SkillSpector.
 - **Sources.** `docs/sources/barra.md` BARRA-46 to BARRA-50; `docs/sources/ateca.md` ATECA-55; `docs/sources/inventory.md` R-168 to R-173 and D-15 (R-67 points to D-15).
-- **Eval.** New cases `case-18-user-triggered-alert` and `case-19-unique-before-rewrite`.
+- **Eval.** New cases `case-18-user-triggered-alert` and `case-19-unique-before-rewrite`. Both also pass without the plugin (delta 0), so they are kept as regression checks and do not measure the skill.
 
 ## 1.1.2 — 2026-11-19
 

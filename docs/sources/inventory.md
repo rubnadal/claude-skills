@@ -568,7 +568,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Destination:** references/testing.md §Server harness
 
 ### R-103 — Calibrate the sheet simulator against a real-sheet diagnostic
-- **Rule:** Mocks that store values verbatim hide real bugs: run a one-off diagnostic on a real sheet and encode its conversions (apostrophe, formulas, `@` vs normal columns, checkbox fill, last-sheet deletion), then test the simulator itself.
+- **Rule:** Mocks that store values verbatim hide real bugs: run a one-off diagnostic in a new, disposable spreadsheet (never one with user data) and encode its conversions (apostrophe, formulas, `@` vs normal columns, checkbox fill, last-sheet deletion), then test the simulator itself.
 - **Confirmed:** 1/3 (BARRA-36)
 - **Destination:** references/testing.md §Server harness
 

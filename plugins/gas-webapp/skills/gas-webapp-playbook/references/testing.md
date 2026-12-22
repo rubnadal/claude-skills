@@ -61,7 +61,7 @@ Top-level `const`/`let` in a `.gs` do not become context properties; another rea
 - Services you do not simulate (`DocumentApp`, `DriveApp`, `UrlFetchApp`) **throw on access**, so a test never passes by accident.
 - Build the installed state from the **same schema constant setup uses**, never from a hand-copied header list.
 
-**Calibrate against a real sheet.** A mock that stores values verbatim hides real bugs. Run a one-off diagnostic on a real sheet and encode what it observed: apostrophes, a formula sentinel plus `getFormulas`, conversions in `@` versus normal columns, checkbox fill, `deleteSheet` refusing the last sheet. Then test the simulator itself (`tests/harness.test.js`). Conversion rules: `references/gotchas.md` §Sheets as a database.
+**Calibrate against real Google Sheets, in a disposable spreadsheet.** A mock that stores values verbatim hides real bugs. Create a new, empty spreadsheet with its own script, run a one-off diagnostic there (it writes and deletes, so never run it on a spreadsheet that holds user or production data) and encode what it observed: apostrophes, a formula sentinel plus `getFormulas`, conversions in `@` versus normal columns, checkbox fill, `deleteSheet` refusing the last sheet. Then test the simulator itself (`tests/harness.test.js`). Conversion rules: `references/gotchas.md` §Sheets as a database.
 
 **`vm` realm pitfalls.** Objects created in the context have another realm's prototypes, so `assert.deepStrictEqual` fails on objects that look identical: compare `JSON.parse(JSON.stringify(x))` copies. For the same reason, `.gs` code must not use `instanceof` on built-ins (rule in `references/gotchas.md` §Sheets as a database).
 
