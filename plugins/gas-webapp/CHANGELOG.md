@@ -2,15 +2,16 @@
 
 ## 1.2.0 — 2026-12-22
 
-Four lessons from a security review of one source app (anonymous landing page, personal links); all of them are 1/3.
+Lessons from a security review of one source app (anonymous landing page, personal links), and one from a production bug in another; all of them are 1/3.
 
 - **Only scalars reach a cell** (`SKILL.md` top rule 8; `references/security-and-api.md` §Input and output; `references/gotchas.md` B13, new). `setValues` stores the first element of an array cell, so `['=1+1']` becomes a live formula that a string-only neutraliser never sees. Verified on a real sheet.
 - **User-triggered mail** (`references/architecture.md` §Mail and triggers; `references/security-and-api.md` "Send me my link"; `references/gotchas.md` E2). A daily cap per person for every mail a user can trigger, admin alerts included.
 - **Contradiction resolved as a decision.** Until 1.1.2, any admin alert could go below the quota reserve. Inventory decision D-15: only alerts that no user can trigger.
 - **Revoking personal links** (`references/security-and-api.md` §Personal-link tokens; `references/gotchas.md` D9, new). Revoke in the same lock and before writing the row; every credential, the admin's own included, has a tested revocation route.
 - **Review beyond the guard** (`references/security-and-api.md`, new checklist). Four questions about what an authorised call can do: wrong type, repetition, half-done failure, leaked credential. Hedged: generalised from one review.
-- **Sources.** `docs/sources/barra.md` BARRA-46 to BARRA-50; `docs/sources/inventory.md` R-168 to R-172 and D-15 (R-67 points to D-15).
-- **Eval.** New case `case-18-user-triggered-alert`.
+- **Unique fields before a whole-table rewrite** (`references/architecture.md` §Round trips; `references/gotchas.md` B14, new). A save that clears a sheet and writes the client's list back first rejects repeated unique values (emails normalised), on the server and before touching the sheet.
+- **Sources.** `docs/sources/barra.md` BARRA-46 to BARRA-50; `docs/sources/ateca.md` ATECA-55; `docs/sources/inventory.md` R-168 to R-173 and D-15 (R-67 points to D-15).
+- **Eval.** New cases `case-18-user-triggered-alert` and `case-19-unique-before-rewrite`.
 
 ## 1.1.2 — 2026-11-19
 

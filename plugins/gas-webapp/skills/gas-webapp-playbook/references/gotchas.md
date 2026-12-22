@@ -27,6 +27,7 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 | "Not authorised" right after setup; stale data for hours after a migration or reset | B8 |
 | A stored text like `=1+1` becomes a live formula after an unrelated update | B9 |
 | A formula reaches a cell although every string is neutralised; a cell holds `{a=1.0}` | B13 |
+| Two rows with the same email (or another unique field) after a "save all", with no error | B14 |
 | `"2023" + 1` gives `"20231"`; a config value behaves as text | B10 |
 | Two simultaneous executions both write; an execution hangs or loses its lock mid-section | B11 |
 | A wizard, setup or bulk insert takes tens of seconds or minutes | B12 |
@@ -222,6 +223,12 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 - **Symptom:** a formula reaches the sheet although every string is neutralised; a cell holds `{a=1.0}`.
 - **Cause:** `setValues` stores the first element of an array cell, and a neutraliser that only looks at strings lets the array through.
 - **Fix:** the data layer refuses anything but string, number, boolean or `Date` (`references/security-and-api.md §Input and output`).
+- **Confirmed:** 1/3
+
+**B14 — Duplicate unique field after a "save all"**
+- **Symptom:** the sheet holds two rows with the same email after a save that reported success; the user gets the role or the link of the other row.
+- **Cause:** the save clears the sheet and writes the client's list back, and nothing on the server checked that the field is unique; the new row has a fresh id, so an id check does not see it.
+- **Fix:** reject the list on the server, comparing normalised values, before clearing anything (`references/architecture.md §Round trips`).
 - **Confirmed:** 1/3
 
 ## C. google.script.run and serialization

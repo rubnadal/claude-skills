@@ -409,6 +409,11 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Confirmed:** 1/3 (v0.2.1 arquitectura §Persona, MPRO)
 - **Destination:** references/architecture.md §Persona
 
+### R-173 — Check unique fields on the server before a whole-table rewrite
+- **Rule:** A save that rewrites a table from a list sent by the client first rejects the list if a field that must be unique repeats (emails normalised, R-13; empty values ignored), before any `clearContent`/`setValues`, and returns the repeated values. A check on repeated ids is not enough: a new row arrives with a fresh id. The client check only gives earlier feedback.
+- **Confirmed:** 1/3 (ATECA-55; extends R-159, which only rejects the same record twice in a batch). The per-row variant for partial batches is an extension of the rule, not observed.
+- **Destination:** references/architecture.md §Round trips; references/gotchas.md §Sheets as a database (B14)
+
 ---
 
 ## Client
@@ -1190,9 +1195,9 @@ R-119's hedge on `@` with booleans was removed in 1.0.1 after D-04 was verified.
 
 ## Coverage stats
 
-- **Rules:** 172 `R-NN` (169 kept or hedged, 3 dropped); 15 `D-NN` (1.1.0 added R-158 to R-166 and D-14; 1.1.1 added R-167; 1.2.0 added R-168 to R-172 and D-15).
-- **Per area:** Security and public API 38 · Architecture 40 · Client 28 · Testing 17 · Gotchas 21 · Workflow 16 · Performance 9 · Dropped 3.
+- **Rules:** 173 `R-NN` (170 kept or hedged, 3 dropped); 15 `D-NN` (1.1.0 added R-158 to R-166 and D-14; 1.1.1 added R-167; 1.2.0 added R-168 to R-173 and D-15).
+- **Per area:** Security and public API 38 · Architecture 41 · Client 28 · Testing 17 · Gotchas 21 · Workflow 16 · Performance 9 · Dropped 3.
 - **Top rules:** 21: 14 at 3/3 (R-01, R-06, R-07, R-08, R-23, R-27, R-37, R-40, R-60, R-74, R-77, R-84, R-119, R-128) and 5 at 2/3 (R-22, R-26, R-36, R-55, R-76; R-36, R-55 and R-76 count MPRO through v0.2.1) and 2 stated exceptions at 1/3 (R-21, security-critical v0.2.1 top rule; R-158, added in 1.1.0 for its measured effect).
-- **Source entries:** MPRO 57/57, ATECA 54/54, BARRA 50/50 cited at least once.
-- **New vs v0.2.1:** MPRO 25 new, 13 partial (only the new part counted as new), 12 already covered; ATECA 17 new, 1 contradicting, 9 partial, 27 already covered; BARRA 35 new, 3 contradicting, 10 partial, 2 already covered.
+- **Source entries:** MPRO 57/57, ATECA 55/55, BARRA 50/50 cited at least once.
+- **New vs v0.2.1:** MPRO 25 new, 13 partial (only the new part counted as new), 12 already covered; ATECA 18 new, 1 contradicting, 9 partial, 27 already covered; BARRA 35 new, 3 contradicting, 10 partial, 2 already covered.
 - **Hedged rules:** R-33 (ATECA-15), R-38 (ATECA-20), R-100 (BARRA-33), R-101 (BARRA-35), R-120 (BARRA-24 / D-04), R-132 (BARRA-20), R-162 (MPRO-55), R-167 (ATECA-54, network part only), R-172 (BARRA-50); none is a top rule.

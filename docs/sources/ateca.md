@@ -254,6 +254,14 @@ Sources read: `CLAUDE.md`; `docs/tech/*.md`; `docs/superpowers/specs/2026-10-07-
 - **Evidence:** 804a122, c4346b1, author notes (2026-06-22, report generation)
 - **In v0.2.1:** yes (gotchas.md§D2; the "run once from the editor to re-consent" fix is not stated)
 
+### ATECA-55 — A save that rewrites the whole sheet must check unique fields on the server before clearing it
+- **Symptom:** An admin added a user whose email was already in the users table, pressed "save all", and the sheet ended up with two rows for the same email. No error, on the client or on the server.
+- **Cause:** The batch save clears the data rows and writes the list sent by the client back in one go. Nothing checked that the email, the natural key, was unique in that list. The client only gave the new row a fresh id, so even a check on repeated ids would have let the duplicate through. Lookups by email then match whichever row comes first, so the duplicate also breaks role checks and the token map.
+- **Rule:** When a save rewrites a whole table from a list sent by the client, the server rejects the list if any field that must be unique repeats (emails normalised with `toLowerCase().trim()`, R-13). It checks before touching the sheet and returns the offending values (`{ok: false, duplicates: [...]}`), so nothing is cleared. The client runs the same check before sending, to mark the rows in red and keep the save bar open, but the server check is the one that counts: the sheet can also be edited by hand and other clients can send stale lists. Cover the helper with a unit test (case variants, surrounding spaces, empty values ignored), plus a test that the writer returns before its first `clearContent`/`setValues`.
+- **Area:** architecture
+- **Evidence:** commit `9a54006`; `tests/usuaris-duplicats.test.js`; server helper `_correusDuplicats_` in `AdminFunctions.gs` (called first in the batch save of users). Seen once in production (2026-11-25); the fix was verified there.
+- **In v0.2.1:** no
+
 ---
 
 ## Client
