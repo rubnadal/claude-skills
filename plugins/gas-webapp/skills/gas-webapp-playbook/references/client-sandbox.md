@@ -118,7 +118,7 @@ function _go(href) {
 }
 ```
 
-**Do not read the URL on the client.** `window.location.search` and the hash are unreliable in the iframe: read `e.parameter` in `doGet` and inject it in the context. For an incoming hash use `google.script.url.getLocation(function (loc) { … loc.hash … })`. In one project the address bar showed a `script.googleusercontent.com/…/echo?user_content_key=…` URL, so it did not reveal the request; to see what reached the server, log `JSON.stringify(e.parameter)` at the top of `doGet` and read the editor's Executions view.
+**Do not read the URL on the client.** `window.location.search` and the hash are unreliable in the iframe: read `e.parameter` in `doGet` and inject it in the context. For an incoming hash use `google.script.url.getLocation(function (loc) { … loc.hash … })`. In one project the address bar showed a `script.googleusercontent.com/…/echo?user_content_key=…` URL, so it did not reveal the request; to see what reached the server, log the parameters **without the personal-link token** at the top of `doGet` (`JSON.stringify(e.parameter, function (k, v) { return k === 't' ? '[redacted]' : v; })`), read the editor's Executions view and remove the line afterwards. A `t` written to the log lets anyone who can read the executions act as that user; if one was logged, regenerate that link.
 
 **In-page anchors.** With `<base target="_top">`, `href="#x"` navigates the top window and reloads the app. One delegated listener in the shared client script:
 ```javascript
@@ -214,7 +214,7 @@ google.script.run
 - Ask which domains the target network blocks (school and corporate filters block generic CDNs).
 - Serve libraries from a host you control as an external `<script src>`; never inline a large bundle (§Syntax).
 - Some libraries fetch their assets at runtime from their own domain: an icon web component such as `<iconify-icon>` asks the provider's API for every icon. Add that domain to the list to confirm with the network, or serve the icon set from a host you control (hedged: inferred, not observed). An unknown icon name renders empty with no error: `references/gotchas.md` E11.
-- Generate images such as QR codes on the server with `UrlFetchApp` and return a `data:` URI (`'data:image/png;base64,' + Utilities.base64Encode(blob.getBytes())`). In emails a direct image URL works, because the mail client fetches it through its own proxy. The Google Charts QR endpoint is retired (404).
+- Generate images such as QR codes on the server with `UrlFetchApp` and return a `data:` URI (`'data:image/png;base64,' + Utilities.base64Encode(blob.getBytes())`). In emails a direct image URL works, because the mail client fetches it through its own proxy. The Google Charts QR endpoint is retired (404). An external QR service receives whatever the code contains: send it public URLs only, never a personal link or personal data (`references/security-and-api.md` §Identity).
 
 ## Mobile
 

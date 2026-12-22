@@ -444,7 +444,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Destination:** references/client-sandbox.md §Templates
 
 ### R-79 — Do not read the URL on the client
-- **Rule:** `window.location.search` and the hash are unreliable inside the iframe: read `e.parameter` in `doGet` and inject it; for an incoming hash use `google.script.url.getLocation`. To see what reached the server, log `JSON.stringify(e.parameter)` at the top of `doGet`, because the address bar shows a `googleusercontent` echo URL.
+- **Rule:** `window.location.search` and the hash are unreliable inside the iframe: read `e.parameter` in `doGet` and inject it; for an incoming hash use `google.script.url.getLocation`. To see what reached the server, log `e.parameter` at the top of `doGet` with the `t` token redacted, and remove the line afterwards, because the address bar shows a `googleusercontent` echo URL.
 - **Confirmed:** 2/3 (BARRA-30, ATECA-45; v0.2.1 sandbox-gas rule 11)
 - **Destination:** references/client-sandbox.md §Navigation
 
@@ -544,7 +544,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Destination:** references/client-sandbox.md §DOM and CSS
 
 ### R-99 — Restricted networks
-- **Rule:** Ask which domains the target network blocks; serve libraries from a host you control as external `<script src>`; generate images such as QR codes on the server with `UrlFetchApp` and return a `data:` URI (the Google Charts QR endpoint is retired).
+- **Rule:** Ask which domains the target network blocks; serve libraries from a host you control as external `<script src>`; generate images such as QR codes on the server with `UrlFetchApp` and return a `data:` URI (the Google Charts QR endpoint is retired); an external QR service only gets public URLs, never a personal link (R-18).
 - **Confirmed:** 2/3 (ATECA-39; v0.2.1 gotchas G4 [2], MPRO)
 - **Destination:** references/client-sandbox.md §Assets and networks
 

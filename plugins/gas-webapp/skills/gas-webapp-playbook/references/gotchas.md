@@ -334,7 +334,7 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 **D6 — The request is invisible in the browser**
 - **Symptom:** you cannot tell from the browser which parameters reached `doGet`; `window.location.search` is empty or wrong.
 - **Cause:** the page runs inside a sandboxed iframe, so the client does not see the request URL. In one project the address bar showed a `script.googleusercontent.com/…/echo?user_content_key=…` URL, so it did not reveal the request either.
-- **Fix:** log `JSON.stringify(e.parameter)` at the top of `doGet` and read Executions; inject parameters into the context (`references/client-sandbox.md §Navigation`).
+- **Fix:** log `e.parameter` with the `t` token redacted at the top of `doGet`, read Executions and remove the line; inject parameters into the context (`references/client-sandbox.md §Navigation`).
 - **Confirmed:** 2/3
 
 **D7 — In-page anchors reload the app**
