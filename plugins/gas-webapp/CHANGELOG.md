@@ -1,5 +1,16 @@
 # Changelog — gas-webapp
 
+## 1.2.0 — 2026-12-22
+
+Four lessons from a security review of one source app (anonymous landing page, personal links); all of them are 1/3.
+
+- **Only scalars reach a cell** (`SKILL.md` top rule 8; `references/security-and-api.md` §Input and output; `references/gotchas.md` B13, new). `setValues` stores the first element of an array cell, so `['=1+1']` becomes a live formula that a string-only neutraliser never sees. Verified on a real sheet.
+- **User-triggered mail** (`references/architecture.md` §Mail and triggers; `references/security-and-api.md` "Send me my link"; `references/gotchas.md` E2). A daily cap per person for every mail a user can trigger, admin alerts included.
+- **Contradiction resolved as a decision.** Until 1.1.2, any admin alert could go below the quota reserve. Inventory decision D-15: only alerts that no user can trigger.
+- **Revoking personal links** (`references/security-and-api.md` §Personal-link tokens; `references/gotchas.md` D9, new). Revoke in the same lock and before writing the row; every credential, the admin's own included, has a tested revocation route.
+- **Sources.** `docs/sources/barra.md` BARRA-46 to BARRA-49; `docs/sources/inventory.md` R-168 to R-171 and D-15 (R-67 points to D-15).
+- **Eval.** New case `case-18-user-triggered-alert`.
+
 ## 1.1.2 — 2026-11-19
 
 The repository moved from GitLab to GitHub; no rule changed.

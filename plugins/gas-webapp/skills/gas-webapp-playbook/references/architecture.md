@@ -210,7 +210,8 @@ Choose inline sending by default; use a queue when user actions trigger notifica
 - [ ] Never regenerate credentials (tokens, codes) on a resend.
 - [ ] Do not take the lock in the outer sender if per-item helpers take it.
 - [ ] Escape user values in `htmlBody` (`references/security-and-api.md` §Input and output).
-- [ ] Keep a reserve: bulk and anonymous senders stop at `remaining <= reserve` (a `Config` key) and report the rest as pending; only admin alerts may go below it.
+- [ ] Keep a reserve: bulk and anonymous senders stop at `remaining <= reserve` (a `Config` key) and report the rest as pending; only alerts that no user can trigger may go below it.
+- [ ] Cap every mail a user action triggers, admin alerts included, per person and day: one personal link looping "withdraw / accept" sent 100 admin alerts and emptied the day's quota, reserve included (one app, reproduced in the test harness). When an alert is held back, keep its trace in the log sheet.
 - [ ] Demo people use the reserved `.invalid` TLD (addresses ending in `@demo.invalid`); every sender skips them, counting them neither as sent nor as pending.
 
 **Queue checklist** (seen in one project)

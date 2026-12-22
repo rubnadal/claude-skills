@@ -105,6 +105,8 @@ Non-array `args` → `[]`. A non-empty invalid token throws a stable code; it ne
 - `Utilities.getUuid().replace(/-/g, '').toLowerCase()` (32 lowercase hex), format-checked before any lookup.
 - Two-way map in script properties: `AUTH_T_<token>` → email and `AUTH_E_<email>` → token (~130 bytes per user against the 500 KB properties limit). Permanent until an admin regenerates.
 - Create, regenerate and delete under the script lock; delete on user deletion or email change.
+- **Revoke in the same lock as the change that causes it, and before writing the row** (one app, reproduced). An email change that saved the row under one lock and regenerated the token under a second one left the old link alive when the second lock timed out; the retry saw "same email" and never revoked it. Revoking first fails safe: at worst the user asks for a new link.
+- **Every credential has a tested way to revoke it, the admin's own included** (one app). "You cannot regenerate your own link from the panel" is reasonable (the open page would die), but then another route must do it: a sheet-menu item with a confirmation, not a hand edit of script properties.
 - **Hedged:** per-visitor state in `getUserProperties()` under `USER_DEPLOYING` is unproven — one app abandoned a sign-in design built on it without recording why. Prove it with two accounts from different domains before relying on it; the design that worked is script properties keyed by a server-resolved token.
 
 ### Links to the app (2/3)
@@ -116,7 +118,7 @@ Non-array `args` → `[]`. A non-empty invalid token throws a stable code; it ne
 ### "Send me my link": the only unauthenticated API (3/3)
 
 - Always return the same answer: exists or not, throttled or not, invalid input or internal error.
-- Validate and length-cap the email; per-address throttle in `CacheService`; a global cap counted under the lock.
+- Validate and length-cap the email; per-address throttle in `CacheService`; a daily cap per known user and a global cap, both counted under the lock. Without the per-user cap, one known address asked for every few minutes uses up the global cap for everybody. Key the counter by the user id found in the sheet, never by the address received.
 - Send only to active users and reuse the existing token.
 - Document the accepted residual risks next to the code: a timing side channel and exhaustion of the global cap. To remove the timing channel, send through a queue sheet drained by a trigger (`references/architecture.md` §Mail and triggers); inline sending is the default otherwise.
 
@@ -162,6 +164,8 @@ Apply it to template reset, demo data and repair. Editor `test*` functions shipp
 **Lookup maps of allowed ids have no prototype** (one app, found in review): when you validate client ids against a map built from the sheet, build it with `Object.create(null)` or test with `Object.prototype.hasOwnProperty.call(map, id)`. With a plain `{}`, `map['toString']` is truthy, and an id of `toString` passed the check and wrote a row.
 
 **Formula injection (2/3):** strings starting with `=`, `+`, `-` or `@` become formulas. Reject them in short structured fields; prefix `'` in free text; re-apply the neutraliser to every string cell of a row read with `getValues()` before writing it back (the apostrophe is not returned). Plain-text format `@` does not stop formulas.
+
+**Only scalars reach a cell** (one app, verified on a real sheet): `google.script.run` arguments can be arrays or objects, and `setValues` stores the first element of an array cell, so `['=1+1']` becomes a live formula without ever being a string; an object is stored as `{a=1.0}`. `String(['r1']) === 'r1'` also lets an array id pass an equality check. The data layer throws on anything that is not a string, number, boolean or `Date` (`null`/`undefined` → `''`), and an update writes the id of the row it found, not the one it received.
 
 ```javascript
 function sheetText_(v) {

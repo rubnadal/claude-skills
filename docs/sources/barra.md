@@ -413,6 +413,42 @@ Areas: security · architecture · gotcha · client · testing · workflow.
 - **Evidence:** project memory note on open-dialogue requirements (2026-10-13); `CLAUDE.md` §1; `docs/requisits.md`
 - **In v0.2.1:** no (`flux-de-treball.md`§Disseny amb l'usuari doesn't cover the question format)
 
+## Security review (2026-12-22)
+
+Found while attacking the finished app in the local harness, plus one check on a real sheet.
+
+### BARRA-46 — An array cell value bypasses the formula neutraliser
+- **Symptom:** `setValues([[['=1+1'], 'x']])` stores a live formula (`getFormula()` returns `=1+1`) although the data layer neutralises every string.
+- **Cause:** Sheets stores the first element of an array cell; the neutraliser only handled `typeof v === 'string'`. An object is stored as `{a=1.0}`.
+- **Rule:** The data layer throws on any value that is not a string, number, boolean or `Date`. Write the id of the row found, not the received one (`String(['r1']) === 'r1'`).
+- **Area:** security
+- **Evidence:** observed on a real sheet (2026-12-22); no exploitable path existed in the app; `servidor/Dades.gs` (`_valorEscriure_`), `tests/dades.test.js`
+- **In v0.2.1:** no
+
+### BARRA-47 — One user can empty the day's mail quota through an admin alert
+- **Symptom:** Accepting and withdrawing consent in a loop with one personal link sent 100 alerts to the admin and left the quota at 0, reserve included. Likewise, one known address used up the whole daily cap of "send me my link".
+- **Cause:** The alert was allowed below the reserve (BARRA-15) and had no cap; the self-service endpoint had a per-address interval and a global cap, but no daily cap per user.
+- **Rule:** Cap every user-triggered mail per person and day; below the reserve, only alerts no user can trigger. Contradicts BARRA-15: see D-15.
+- **Area:** security, architecture
+- **Evidence:** reproduced in the local harness; `servidor/Privacitat.gs`, `servidor/Correu.gs`, `tests/privacitat.test.js`, `tests/correu.test.js`
+- **In v0.2.1:** no
+
+### BARRA-48 — A credential revoked in a second lock can survive its own revocation
+- **Symptom:** An email change returned "busy"; the email was saved, the old link still worked, and the retry reported success without revoking it.
+- **Cause:** Row and token were written under two locks; the retry compared against the already changed email.
+- **Rule:** Revoke in the same lock and before writing the row, so a half-done change leaves no live link.
+- **Area:** security
+- **Evidence:** reproduced in the local harness; `servidor/Equips.gs` (`editarPersona`), `tests/equips.test.js`
+- **In v0.2.1:** no
+
+### BARRA-49 — The admin's own link had no revocation route
+- **Symptom:** The panel refused to regenerate the admin's own link and its comment said the sheet menu did it; the menu only displayed the current one.
+- **Cause:** Each side assumed the other covered the case.
+- **Rule:** Every credential, the admin's included, has a tested revocation route.
+- **Area:** security
+- **Evidence:** seen in the code; `servidor/Instalador.gs`, `tests/instalador.test.js`
+- **In v0.2.1:** no
+
 ---
 
 ## File-split signal

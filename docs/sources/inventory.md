@@ -180,6 +180,26 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Confirmed:** 1/3 (ATECA-15, cause unverified)
 - **Destination:** references/security-and-api.md §Identity
 
+### R-168 — Only scalars reach a cell
+- **Rule:** The data layer refuses any value that is not a string, number, boolean or `Date`: `setValues` stores the first element of an array cell, so `['=1+1']` becomes a formula a string-only neutraliser never sees. Updates write the id of the row found, not the received one.
+- **Confirmed:** 1/3 (BARRA-46, verified on a real sheet; extends R-26)
+- **Destination:** references/security-and-api.md §Input and output; SKILL.md (top rule 8)
+
+### R-169 — Cap user-triggered mail per person and day
+- **Rule:** Every mail a user action triggers, admin alerts and "send me my link" included, has a daily cap per person, keyed by the id found in the sheet and counted under the lock; an alert held back leaves its trace in the log.
+- **Confirmed:** 1/3 (BARRA-47)
+- **Destination:** references/architecture.md §Mail and triggers; references/security-and-api.md §Identity
+
+### R-170 — Revoke a credential in the same lock, before the change that causes it
+- **Rule:** Revoke the token inside the lock that saves the change and before writing the row, so no failure or retry leaves the old link alive.
+- **Confirmed:** 1/3 (BARRA-48; refines R-16 and R-52)
+- **Destination:** references/security-and-api.md §Identity
+
+### R-171 — Every credential has a tested revocation route
+- **Rule:** If a screen refuses to regenerate a credential (the admin's own link), another route does it and a test proves it.
+- **Confirmed:** 1/3 (BARRA-49)
+- **Destination:** references/security-and-api.md §Identity
+
 ---
 
 ## Architecture
@@ -350,7 +370,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Destination:** references/architecture.md §Mail and triggers
 
 ### R-67 — Keep a slice of the daily mail quota in reserve
-- **Rule:** Bulk and anonymous senders stop at `remaining ≤ reserve` (a config key) and report the rest as pending; only admin alerts may go below the reserve.
+- **Rule:** Bulk and anonymous senders stop at `remaining ≤ reserve` (a config key) and report the rest as pending; only alerts no user can trigger may go below the reserve (until 1.1.2: any admin alert; see D-15 and R-169).
 - **Confirmed:** 1/3 (BARRA-15)
 - **Destination:** references/architecture.md §Mail and triggers
 
@@ -913,7 +933,7 @@ Added in 1.1.0 from MPRO measurements (MPRO-51 to MPRO-57). All rules are 1/3 so
 - **Option A:** deployer check: the active session email equals the effective user (works under `ANYONE`, where the deployer has a session email). · **Option B:** a one-time code minted by the sheet menu (needs the open sheet), injected into the install dialog and checked before and inside the lock (required under `ANYONE_ANONYMOUS`, where a session email cannot be relied on). · **Option C:** a one-shot script property set by hand (editor-run setup). **Decision:** A under `ANYONE`, B under `ANYONE_ANONYMOUS` or when the installer runs from a sheet dialog, C for editor-run destructive functions; in every case R-23 (not re-runnable) applies. · **Sources:** MPRO-08, MPRO-09, BARRA-02, ATECA-13, ATECA-14.
 
 ### D-11 — Sending mail inline or through a queue
-- **Option A:** inline sending with quota check, cap and per-address outcome, for admin-initiated batches (MPRO, ATECA). · **Option B:** a queue sheet drained by a trigger, when user actions trigger notifications at volume, when the deployer has a small consumer quota, or to remove the timing side channel of an anonymous "send me my link" endpoint (Barralliure). **Decision:** A by default; B when any of those conditions holds. Both keep a quota reserve for admin alerts (R-67). · **Sources:** ATECA-25, MPRO-12, MPRO-10, BARRA-05, BARRA-13.
+- **Option A:** inline sending with quota check, cap and per-address outcome, for admin-initiated batches (MPRO, ATECA). · **Option B:** a queue sheet drained by a trigger, when user actions trigger notifications at volume, when the deployer has a small consumer quota, or to remove the timing side channel of an anonymous "send me my link" endpoint (Barralliure). **Decision:** A by default; B when any of those conditions holds. Both keep a quota reserve (R-67, D-15). · **Sources:** ATECA-25, MPRO-12, MPRO-10, BARRA-05, BARRA-13.
 
 ### D-12 — Locking the migration runner
 - **Option A:** migrations run in `doGet` without a lock (MPRO, ATECA; a property read is the usual cost). · **Option B:** double-checked: lock-free version read, then a dedicated lock, re-read and migrate (Barralliure). **Decision: B** whenever two executions can arrive together (any public or busy app), since the fast path keeps the cost of A; A remains acceptable for small single-domain apps. · **Sources:** BARRA-11, ATECA-17; v0.2.1 arquitectura §Migrations.
@@ -923,6 +943,9 @@ Added in 1.1.0 from MPRO measurements (MPRO-51 to MPRO-57). All rules are 1/3 so
 
 ### D-14 — Bulk saves: sequential queue or one batch call
 - **Option A:** a client queue that calls the single-record save API once per record, in sequence (v0.2.1 convention, MPRO). · **Option B:** one call carrying the whole batch, prepared per item and written once under the lock, returning per-item results and the refreshed data (MPRO, 2026-11-10). **Decision: B by default** — A pays the fixed round-trip cost per record (measured ~38 s for 10 records against ~3.7 s for B). **A only** when each item is a long, independent operation that could push one execution past the 6-minute limit or must report progress item by item (e.g. sending mail or generating a document per record). · **Sources:** MPRO-52, MPRO-56; v0.2.1 arquitectura §Client conventions.
+
+### D-15 — Which mail may use the quota reserve
+- **Option A:** any admin alert (BARRA-15, rule until 1.1.2). · **Option B:** only alerts that no user can trigger; the others respect the reserve and a daily cap per person. **Decision: B**, because one personal link emptied the quota, reserve included, through a user-triggered admin alert. The cost: such an alert may not go out on a day with little quota, so its trace stays in the log. · **Sources:** BARRA-15, BARRA-47.
 
 ---
 
@@ -1162,9 +1185,9 @@ R-119's hedge on `@` with booleans was removed in 1.0.1 after D-04 was verified.
 
 ## Coverage stats
 
-- **Rules:** 167 `R-NN` (164 kept or hedged, 3 dropped); 14 `D-NN` (1.1.0 added R-158 to R-166 and D-14; 1.1.1 added R-167).
-- **Per area:** Security and public API 33 · Architecture 40 · Client 28 · Testing 17 · Gotchas 21 · Workflow 16 · Performance 9 · Dropped 3.
+- **Rules:** 171 `R-NN` (168 kept or hedged, 3 dropped); 15 `D-NN` (1.1.0 added R-158 to R-166 and D-14; 1.1.1 added R-167; 1.2.0 added R-168 to R-171 and D-15).
+- **Per area:** Security and public API 37 · Architecture 40 · Client 28 · Testing 17 · Gotchas 21 · Workflow 16 · Performance 9 · Dropped 3.
 - **Top rules:** 21: 14 at 3/3 (R-01, R-06, R-07, R-08, R-23, R-27, R-37, R-40, R-60, R-74, R-77, R-84, R-119, R-128) and 5 at 2/3 (R-22, R-26, R-36, R-55, R-76; R-36, R-55 and R-76 count MPRO through v0.2.1) and 2 stated exceptions at 1/3 (R-21, security-critical v0.2.1 top rule; R-158, added in 1.1.0 for its measured effect).
-- **Source entries:** MPRO 57/57, ATECA 54/54, BARRA 45/45 cited at least once.
-- **New vs v0.2.1:** MPRO 25 new, 13 partial (only the new part counted as new), 12 already covered; ATECA 17 new, 1 contradicting, 9 partial, 27 already covered; BARRA 30 new, 3 contradicting, 10 partial, 2 already covered.
+- **Source entries:** MPRO 57/57, ATECA 54/54, BARRA 49/49 cited at least once.
+- **New vs v0.2.1:** MPRO 25 new, 13 partial (only the new part counted as new), 12 already covered; ATECA 17 new, 1 contradicting, 9 partial, 27 already covered; BARRA 34 new, 3 contradicting, 10 partial, 2 already covered.
 - **Hedged rules:** R-33 (ATECA-15), R-38 (ATECA-20), R-100 (BARRA-33), R-101 (BARRA-35), R-120 (BARRA-24 / D-04), R-132 (BARRA-20), R-162 (MPRO-55), R-167 (ATECA-54, network part only); none is a top rule.

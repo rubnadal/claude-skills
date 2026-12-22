@@ -26,6 +26,7 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 | A manual edit in the sheet does not show in the app | B7 |
 | "Not authorised" right after setup; stale data for hours after a migration or reset | B8 |
 | A stored text like `=1+1` becomes a live formula after an unrelated update | B9 |
+| A formula reaches a cell although every string is neutralised; a cell holds `{a=1.0}` | B13 |
 | `"2023" + 1` gives `"20231"`; a config value behaves as text | B10 |
 | Two simultaneous executions both write; an execution hangs or loses its lock mid-section | B11 |
 | A wizard, setup or bulk insert takes tens of seconds or minutes | B12 |
@@ -45,11 +46,12 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 | A page opened via `/exec` links to `/dev`, which non-owners cannot open | D3 |
 | After a successful push, `/exec` (phone, no owner session) still shows the old code | D4 |
 | Links already emailed stop working after re-creating a deployment | D5 |
+| A personal link still opens after its owner's email was changed, or nobody can revoke the admin's link | D9 |
 | Cannot tell which parameters reached `doGet`; `window.location.search` is empty or wrong | D6 |
 | `<a href="#x">` reloads the app instead of scrolling | D7 |
 | A "back" button (`history.back()`) does nothing | D8 |
 | A trigger fires twice; emails sent twice | E1 |
-| A bulk email stops half-way; admin alerts cannot be sent later that day | E2 |
+| A bulk email stops half-way, or one user empties the day's quota; admin alerts cannot be sent later that day | E2 |
 | An action runs by itself when an email is received | E3 |
 | An hourly reminder is sent twice or skipped | E4 |
 | A sheet fills itself before setup; a trigger or menu fails on a sheet a migration should have added | E5 |
@@ -216,6 +218,12 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 - **Fix:** top rule: batch writes by header name (`references/architecture.md §Data layer`). Measure before optimising (C6).
 - **Confirmed:** 3/3
 
+**B13 — An array or object as a cell value**
+- **Symptom:** a formula reaches the sheet although every string is neutralised; a cell holds `{a=1.0}`.
+- **Cause:** `setValues` stores the first element of an array cell, and a neutraliser that only looks at strings lets the array through.
+- **Fix:** the data layer refuses anything but string, number, boolean or `Date` (`references/security-and-api.md §Input and output`).
+- **Confirmed:** 1/3
+
 ## C. google.script.run and serialization
 
 **C1 — `res` is null**
@@ -334,6 +342,12 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 - **Fix:** `google.script.history.push/replace` + `setChangeHandler`, `replace` on close (`references/client-sandbox.md §Navigation`).
 - **Confirmed:** 1/3
 
+**D9 — A revoked personal link still works**
+- **Symptom:** after changing a user's email the old link still opens, and saving again does not help; or the admin's own link cannot be replaced from anywhere.
+- **Cause:** the row and the token are written under two locks and the second one failed; the panel refuses the admin's own link and no other route exists.
+- **Fix:** revoke inside the same lock, before writing the row; give every credential a tested revocation route (`references/security-and-api.md §Identity`).
+- **Confirmed:** 1/3
+
 ## E. Email, triggers and documents
 
 **E1 — Duplicate triggers**
@@ -344,8 +358,8 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 
 **E2 — Mail quota**
 - **Symptom:** a bulk send stops half-way; admin alerts cannot go out later that day.
-- **Cause:** the daily `MailApp` quota is spent by the batch.
-- **Fix:** quota check, cap, per-address outcome, retry failures only, keep a reserve (`references/architecture.md §Mail and triggers`).
+- **Cause:** the daily `MailApp` quota is spent by the batch, or by one user repeating an action that mails somebody.
+- **Fix:** quota check, cap, per-address outcome, retry failures only, keep a reserve, cap user-triggered mail per person and day (`references/architecture.md §Mail and triggers`).
 - **Confirmed:** 3/3
 
 **E3 — Emailed links that act**
