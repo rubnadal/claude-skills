@@ -697,7 +697,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Destination:** references/gotchas.md §Install and deployment
 
 ### R-128 — `clasp push --force`, from a verified directory, then redeploy the version
-- **Rule:** A non-interactive `clasp push` silently skips everything when it would ask about `appsscript.json`, so always `--force`; every checkout and worktree shares the `scriptId`, so check `pwd`, branch and `.clasp.json` first; `/exec` stays on its version until `clasp deploy -i <deploymentId>`, so redeploy and `curl -sL` the URL before asking for a test.
+- **Rule:** A non-interactive `clasp push` silently skips everything when it would ask about `appsscript.json`, so always `--force`; every checkout and worktree shares the `scriptId`, so check `pwd`, branch and `.clasp.json` first; the push replaces remote-only edits (compare with a temporary `clasp pull`), and on a production script each push and redeploy needs the user's confirmation (R-151); `/exec` stays on its version until `clasp deploy -i <deploymentId>`, so redeploy and `curl -sL` the URL before asking for a test.
 - **Confirmed:** 3/3 (ATECA-49, BARRA-28, MPRO-42; v0.2.1 gotchas A2/A4/D3c)
 - **Destination:** SKILL.md (top rule)
 
