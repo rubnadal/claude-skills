@@ -2,12 +2,13 @@
 
 ## 1.2.1 — unreleased
 
-Two corrections to the "save all" advice, from reading the failed answers of `case-17-save-all-round-trips` since 1.1.0.
+Three corrections to the "save all" advice: two from reading the failed answers of `case-17-save-all-round-trips` since 1.1.0, one raised by SkillSpector.
 
 - **One write per batch, shown in code** (`references/architecture.md` §Round trips). The section asked for one `updateRows_` but never showed it, and some answers wrote once per run of adjacent rows or per column. It now has the writer: one block from the first to the last changed row, with the conditions that make it safe (same lock, no formulas inside the block, strings neutralised again by a helper that leaves dates, numbers and booleans as they are).
 - **The refreshed data comes back also when some rows fail** (`references/architecture.md` §Round trips). "Repaint only when no item failed" led to answers that left the saved rows stale, or did not return the table at all. Rows in error still keep what the user typed.
+- **Per-row errors are stable codes** (`references/architecture.md` §Round trips). The `saveBatch_` example returned the raw exception message of each failed row to the client, against the rule in §Public functions of the same file. It now returns `e.code` or `INTERNAL_ERROR` and logs the real message on the server. Raised by SkillSpector.
 - **Sources.** `docs/sources/inventory.md` R-159 and R-160.
-- **Eval.** No new case: `case-17-save-all-round-trips` covers both.
+- **Eval.** No new case: `case-17-save-all-round-trips` covers the first two; no case checks the error codes.
 
 ## 1.2.0 — 2026-12-27
 

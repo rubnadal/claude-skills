@@ -107,11 +107,15 @@ function saveBatch_(sheet, items, keyOf, prepare) {
       var r = { id: String(item.id || '') };
       try {
         var k = keyOf(item);
-        if (seen[k]) throw new Error('Duplicate item in batch');
+        if (seen[k]) throw coded_('DUPLICATE_IN_BATCH');
         seen[k] = true;
         preps.push(prepare(item));
         r.ok = true;
-      } catch (e) { r.ok = false; r.error = e.message; }
+      } catch (e) {
+        console.error('saveBatch_', e);          // the real message stays on the server
+        r.ok = false;
+        r.error = e.code || 'INTERNAL_ERROR';    // the client gets a stable code, see §Public functions
+      }
       results.push(r);
     });
     if (preps.length) writePrepared_(sheet, preps);  // one updateRows_ + one appendRows_
