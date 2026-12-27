@@ -1,6 +1,6 @@
 # Changelog — gas-webapp
 
-## 1.2.1 — unreleased
+## 1.2.1 — 2026-12-27
 
 Three corrections to the "save all" advice: two from reading the failed answers of `case-17-save-all-round-trips` since 1.1.0, one raised by SkillSpector.
 
