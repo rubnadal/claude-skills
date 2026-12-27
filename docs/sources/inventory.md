@@ -652,7 +652,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 ## Gotchas
 
 ### R-119 — Sheets converts what you write
-- **Rule:** Write numbers as `Number` (in a comma-decimal locale the string `'9.7'` becomes a date and switches the cell format); apply plain-text format `@` before the first write to columns holding codes with leading zeros, times, timestamps, free-text names and version strings — at creation, in each migration that adds such a column, and to rows added by growing the grid; build compact times with `padStart`. Behaviour of `@` with booleans is unsettled (D-04).
+- **Rule:** Write numbers as `Number` (in a comma-decimal locale the string `'9.7'` becomes a date and switches the cell format); apply plain-text format `@` before the first write to columns holding codes with leading zeros, times, timestamps, free-text names and version strings — at creation, in each migration that adds such a column, and to rows added by growing the grid; build compact times with `padStart`. In a key/value config sheet decide per key: never format the whole value column as `@` to store numbers as strings. A JS boolean written to an `@` column is stored as text (D-04).
 - **Confirmed:** 3/3 (MPRO-40, ATECA-46, BARRA-25)
 - **Destination:** SKILL.md (top rule)
 
