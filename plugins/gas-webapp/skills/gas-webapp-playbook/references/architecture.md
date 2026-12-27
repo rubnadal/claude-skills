@@ -125,6 +125,9 @@ function saveBatch_(sheet, items, keyOf, prepare) {
 ```javascript
 // values: fresh getDataRange().getValues(), header row included; col: header → index
 // updates: [{ index: position in values, data: { header: value } }]
+function neutralise_(v) {                      // strings only: dates, numbers and booleans keep their type
+  return typeof v === 'string' && /^[=+\-@]/.test(v.trim()) ? "'" + v : v;
+}
 function writeUpdates_(sheet, values, col, updates) {
   if (!updates.length) return;
   var first = Infinity, last = -1;
@@ -139,6 +142,8 @@ function writeUpdates_(sheet, values, col, updates) {
   sheet.getRange(first + 1, 1, block.length, block[0].length).setValues(block);
 }
 ```
+
+  Do not use `sheetText_` (`references/security-and-api.md` §Input and output) for this: it returns a string for every value, so it would turn the dates, numbers and booleans of every row in the block into text.
 
   The block also rewrites the unchanged rows in between, which is safe only because every writer takes the same lock (§Concurrency). `getValues()` returns results, not formulas, so a formula inside the block becomes a fixed value: keep formula columns out of the sheet or outside the span of columns you write.
 
