@@ -1,6 +1,6 @@
 {
   "name": "gas-webapp",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Playbook for Google Apps Script web apps backed by Google Sheets: security, architecture, client sandbox, testing and gotchas.",
   "author": { "name": "Rubén Nadal", "url": "https://github.com/rubnadal" },
   "homepage": "https://github.com/rubnadal/claude-skills",

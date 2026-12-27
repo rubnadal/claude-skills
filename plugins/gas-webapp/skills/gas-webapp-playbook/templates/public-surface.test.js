@@ -90,9 +90,7 @@ for (const f of files) {
     errors.push(`${rel}: unbalanced braces after stripping comments/strings - scan unreliable (a regex literal with a quote or brace? move it into a _-suffixed helper or use new RegExp(...))`);
     continue;
   }
-  let m;
-  DECL.lastIndex = 0;
-  while ((m = DECL.exec(src))) {
+  for (const m of src.matchAll(DECL)) {
     const name = m[1] || m[2];
     if (depth[m.index] !== 0) continue;
     const ls = src.lastIndexOf('\n', m.index) + 1;
@@ -110,7 +108,7 @@ for (const f of files) {
       // The guard may be the first statement inside a leading `try {` (the
       // ok_/fail_ wrapper pattern of references/architecture.md §Public functions).
       let first = body.replace(/^\s*/, '');
-      const tryOpen = /^try\s*\{\s*/.exec(first);
+      const tryOpen = first.match(/^try\s*\{\s*/);
       if (tryOpen) first = first.slice(tryOpen[0].length);
       const ok = GUARDS.some((g) => first.startsWith(g) ||
         new RegExp('^(var|let|const)\\s+[\\w$]+\\s*=\\s*' + g.replace('(', '\\(')).test(first));
