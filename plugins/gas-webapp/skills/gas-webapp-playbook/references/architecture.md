@@ -120,6 +120,28 @@ function saveBatch_(sheet, items, keyOf, prepare) {
 }
 ```
 
+  The updates of the batch are one `setValues`, even when the changed rows are scattered: put the changes into the values read under this lock and write back one block, from the first to the last changed row. Not one write per row, per run of adjacent rows or per column: scattered rows turn that into a write per row again.
+
+```javascript
+// values: fresh getDataRange().getValues(), header row included; col: header → index
+// updates: [{ index: position in values, data: { header: value } }]
+function writeUpdates_(sheet, values, col, updates) {
+  if (!updates.length) return;
+  var first = Infinity, last = -1;
+  updates.forEach(function (u) {
+    Object.keys(u.data).forEach(function (h) { values[u.index][col[h]] = u.data[h]; });
+    first = Math.min(first, u.index);
+    last = Math.max(last, u.index);
+  });
+  var block = values.slice(first, last + 1).map(function (row) {
+    return row.map(neutralise_);               // read-back strings lost their apostrophe
+  });
+  sheet.getRange(first + 1, 1, block.length, block[0].length).setValues(block);
+}
+```
+
+  The block also rewrites the unchanged rows in between, which is safe only because every writer takes the same lock (§Concurrency). `getValues()` returns results, not formulas, so a formula inside the block becomes a fixed value: keep formula columns out of the sheet or outside the span of columns you write.
+
   Single-record writers reuse the same `prepare` function, so the validation exists once. Measured: 10 rows saved and repainted in ~3.7 s instead of ~38 s with a per-row queue.
 - **A save that rewrites the whole table checks unique fields first, on the server** (one app, seen in production). A "save all users" that cleared the sheet and wrote the client's list back stored two rows with the same email, with no error: the new row had a fresh id, so a check on repeated ids passes too. Lookups by email then take whichever row comes first, which breaks roles and tokens. Reject the whole list before the first `clearContent`/`setValues`, and return the repeated values so the client can mark the rows:
 
@@ -140,7 +162,7 @@ function repeated_(rows, field) {
 ```
 
   The same check in the client only gives earlier feedback. Unit-test the helper (case, surrounding spaces, empty values) and test that the writer returns before its first write. A batch that carries only the changed rows has to compare them with the fresh rows of the sheet as well, and can fail per row (an extension of this rule, not seen in an app).
-- **The save returns what the screen repaints** (the refreshed form and any summary it shows), built with the same internal readers as the read APIs, so the client makes no reload call. Build that part inside a `try/catch` that yields `null`: a failure after the write must not be reported as "nothing saved". Repaint only when no item failed, so rows in error keep what the user typed.
+- **The save returns what the screen repaints** (the refreshed form and any summary it shows), also when some items failed, built with the same internal readers as the read APIs, so the client makes no reload call. Build that part inside a `try/catch` that yields `null`: a failure after the write must not be reported as "nothing saved". Rows in error keep what the user typed: repaint the others from the returned data, or repaint everything and put the typed values and the error marks back. (The source app repaints only when no item failed; simpler, but the saved rows then stay unrefreshed until the next load.)
 - **First-load data travels with the page** (`references/client-sandbox.md` §Templates): the page needs no call on load.
 - A read that misses the cache costs 0.4–2 s even for a small sheet, and each `CacheService.get` 15–250 ms; a call that reads ten cached sheets can spend from 0.15 s to 2.5 s on cache reads alone.
 

@@ -852,12 +852,12 @@ Added in 1.1.0 from MPRO measurements (MPRO-51 to MPRO-57). All rules are 1/3 so
 - **Destination:** SKILL.md (top rule, stated exception at 1/3); references/architecture.md §Round trips
 
 ### R-159 — A save-all action is one batch call
-- **Rule:** Send every changed record in one call. The server splits each save into prepare (validate and compute, no write) and write; prepares each item in its own `try/catch`; rejects a key repeated in the batch; writes once (`updateRows_` + `appendRows_`) under the lock (R-163); returns one result per item so the client keeps per-row errors. Single-record writers reuse the same prepare function. See D-14 for when a sequential queue is still right.
+- **Rule:** Send every changed record in one call. The server splits each save into prepare (validate and compute, no write) and write; prepares each item in its own `try/catch`; rejects a key repeated in the batch; writes once (`updateRows_` + `appendRows_`) under the lock (R-163), the updates as one block from the first to the last changed row, not one write per row, run or column; returns one result per item so the client keeps per-row errors. Single-record writers reuse the same prepare function. See D-14 for when a sequential queue is still right.
 - **Confirmed:** 1/3 (MPRO-52)
 - **Destination:** references/architecture.md §Round trips
 
 ### R-160 — The save returns the refreshed data
-- **Rule:** The save API returns what the screen repaints, built with the same internal readers as the read APIs, inside a `try/catch` that yields `null` so a failure after the write is not reported as "nothing saved"; the client repaints only when no item failed and never issues reload calls after saving.
+- **Rule:** The save API returns what the screen repaints, built with the same internal readers as the read APIs, inside a `try/catch` that yields `null` so a failure after the write is not reported as "nothing saved"; it returns the data also when some items failed. Rows in error keep what the user typed, and the client never issues reload calls after saving. (MPRO repaints only when no item failed; returning the data in every case is a refinement made in 1.2.1 after `case-17` failures, not seen in an app.)
 - **Confirmed:** 1/3 (MPRO-53)
 - **Destination:** references/architecture.md §Round trips
 
