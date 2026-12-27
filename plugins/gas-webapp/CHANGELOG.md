@@ -1,6 +1,6 @@
 # Changelog — gas-webapp
 
-## 1.2.2 — unreleased
+## 1.2.2 — 2026-12-27
 
 - **Public-surface test readable by the scanner** (`templates/public-surface.test.js`). The two `RegExp.exec()` calls are now `matchAll` and `match`, with the same behaviour: SkillSpector 2.14.0 could not finish reading the file from the first of them on (`static_parse_limit`) and reported it as incompletely inspected. Projects that already copied the template do not need to change it.
 - **Scanner.** The release gate now runs SkillSpector 2.14.0 (2.12.0 until 1.2.1).
