@@ -201,10 +201,10 @@ Symptom → cause → fix. Search this file for the exact error text or behaviou
 - **Fix:** top rule: neutralise on every write, including rewrites of read-back rows (`references/security-and-api.md §Input and output`).
 - **Confirmed:** 2/3
 
-**B10 — Config and injected values are text**
+**B10 — Config and injected values can be text**
 - **Symptom:** a year selector lists `"20231"` instead of `2024`; a numeric setting behaves as text.
-- **Cause:** every `Config` value and every template-injected value is a string.
-- **Fix:** parse before arithmetic, on the server and again on the client; compare injected booleans explicitly (`references/architecture.md §Config`, `§Context`).
+- **Cause:** a `Config` value read from the sheet may be a string (text cell, older data, hand-typed value) even when its key is numeric; every template-injected value is a string.
+- **Fix:** store numeric keys as `Number` (B2) and still convert and validate them by key when reading, before arithmetic, on the server and again on the client; compare injected booleans explicitly (`references/architecture.md §Config`, `§Context`).
 - **Confirmed:** 2/3
 
 **B11 — Concurrency**

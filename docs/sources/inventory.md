@@ -250,7 +250,7 @@ Areas: Security and public API · Architecture · Client · Testing · Gotchas �
 - **Destination:** references/architecture.md §Data layer
 
 ### R-42 — Config readers: strict for operations, tolerant for pages
-- **Rule:** Every `Config` value arrives as text: parse it before arithmetic; operations use a strict reader that throws a coded error, while anything that renders a page falls back to the default and warns, so a hand-typed bad value cannot take the app down.
+- **Rule:** A `Config` value may arrive as text even when its key is numeric (numeric keys are stored as `Number`, R-119): convert and validate it by key before arithmetic; operations use a strict reader that throws a coded error, while anything that renders a page falls back to the default and warns, so a hand-typed bad value cannot take the app down.
 - **Confirmed:** 2/3 (BARRA-18, ATECA-37)
 - **Destination:** references/architecture.md §Config
 

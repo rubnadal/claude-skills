@@ -51,7 +51,7 @@ All sheet access goes through one file. Core rules (lowercase keys, writes by he
 
 ## Config
 
-- Every `Config` sheet value arrives as text: parse before arithmetic (`parseInt(v, 10)`), read booleans with the tolerant helper (`references/gotchas.md` §Sheets as a database).
+- A `Config` sheet value may arrive as text even when its key is numeric (older data, hand-typed values): convert and validate by key before arithmetic (`Number(v)`; reject blanks and `NaN`), read booleans with the tolerant helper (`references/gotchas.md` §Sheets as a database).
 - Write numeric config values as `Number`, never as numeric strings: in a comma-decimal locale `'9.7'` becomes a date (`references/gotchas.md` §Sheets as a database).
 - Two readers: operations use a **strict** reader that throws a coded error on a bad value; anything that renders a page uses a **tolerant** reader that falls back to the default and logs a warning, so a hand-typed bad value cannot take the app down.
 - No duplicate keys: `_ensureConfigKey_(key, default)` checks existence first and never overwrites a user value. If duplicates already exist, a repair migration removes them, keeping the row that updates write to.
