@@ -1,6 +1,6 @@
 # Changelog — gas-webapp
 
-## 1.2.0 — 2026-12-22
+## 1.2.0 — 2026-12-27
 
 Lessons from a security review of one source app (anonymous landing page, personal links), and one from a production bug in another; all of them are 1/3.
 
@@ -15,7 +15,7 @@ Lessons from a security review of one source app (anonymous landing page, person
 - **Pushing over live code** (`SKILL.md` top rule 20). Now says that a push replaces remote-only edits and that production pushes and redeploys need the user's confirmation, which until now was only in `references/workflow.md`. Raised by SkillSpector.
 - **Clearer wording, same rules.** `SKILL.md` top rule 16 shows the single-quoted `${}` case (an inline `onclick`) and asks to report every parser problem found; `references/gotchas.md` B2 says to decide per key in a config sheet that mixes numbers and text, and B3 no longer lists every free config value as an `@` column, which contradicted B2. B10 and `references/architecture.md` §Config no longer say that every config value is text: numeric keys are stored as `Number`, and the reader still converts and validates by key. `SKILL.md` top rule 15 states the per-key choice too, and no longer calls the behaviour of `@` with booleans unsettled (verified in D-04: a JS boolean is stored as text).
 - **Sources.** `docs/sources/barra.md` BARRA-46 to BARRA-50; `docs/sources/ateca.md` ATECA-55; `docs/sources/inventory.md` R-168 to R-173 and D-15 (R-67 points to D-15).
-- **Eval.** New cases `case-18-user-triggered-alert` and `case-19-unique-before-rewrite`. Both also pass without the plugin (delta 0), so they are kept as regression checks and do not measure the skill. `case-07-locale-number-date` criterion 3 rejected `@` even for values that are really text, against D-04; it now rejects only `@` used to store numeric values, on the cell or the whole column.
+- **Eval.** New cases `case-18-user-triggered-alert` and `case-19-unique-before-rewrite`. In the release run both also pass without the plugin (delta 0), so they are kept as regression checks and do not measure the skill. `case-07-locale-number-date` criterion 3 rejected `@` even for values that are really text, against D-04; it now rejects only `@` used to store numeric values, on the cell or the whole column.
 
 ## 1.1.2 — 2026-11-19
 
